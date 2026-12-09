@@ -1,0 +1,161 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type Artisan {
+  avatarUrl: String
+  bio: String!
+  createdAt: DateTime!
+  id: ID!
+  location: String!
+  name: String!
+  slug: String!
+  specialty: String!
+  updatedAt: DateTime!
+  verified: Boolean!
+  workshopName: String!
+}
+
+type AuthPayload {
+  accessToken: String!
+  user: User!
+}
+
+"""Available handcrafted marketplace categories"""
+enum CraftCategory {
+  CERAMICS
+  GLASSWARE
+  HOME_DECOR
+  JEWELRY
+  LEATHERCRAFT
+  TEXTILES
+  WOODWORK
+}
+
+input CreateArtisanInput {
+  avatarUrl: String
+  bio: String!
+  location: String!
+  name: String!
+  specialty: String!
+  verified: Boolean = true
+  workshopName: String!
+}
+
+input CreateProductInput {
+  artisanId: ID
+  category: CraftCategory!
+  currency: String = "USD"
+  description: String!
+  featured: Boolean = false
+  images: [String!] = []
+  materials: [String!] = []
+  price: Float!
+  stock: Int = 1
+  title: String!
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type HealthStatus {
+  service: String!
+  status: String!
+  timestamp: String!
+}
+
+input LoginInput {
+  email: String!
+  password: String!
+}
+
+type Mutation {
+  """Register a new artisan workshop"""
+  createArtisan(input: CreateArtisanInput!): Artisan!
+
+  """Create a new handcrafted product listing"""
+  createProduct(input: CreateProductInput!): Product!
+
+  """Sign in with email and password"""
+  login(input: LoginInput!): AuthPayload!
+
+  """Sign in immediately using the pre-configured demo artisan account"""
+  loginDemo: AuthPayload!
+
+  """Register a new marketplace account"""
+  register(input: RegisterInput!): AuthPayload!
+}
+
+type Product {
+  artisan: Artisan
+  artisanId: ID!
+  category: CraftCategory!
+  createdAt: DateTime!
+  currency: String!
+  description: String!
+  featured: Boolean!
+  id: ID!
+  images: [String!]!
+  materials: [String!]!
+  price: Float!
+  slug: String!
+  stock: Int!
+  title: String!
+  updatedAt: DateTime!
+}
+
+input ProductFilterInput {
+  artisanId: ID
+  category: CraftCategory
+  featuredOnly: Boolean
+  maxPrice: Float
+  search: String
+}
+
+type Query {
+  """Find an artisan by slug"""
+  artisan(slug: String!): Artisan!
+
+  """Find an artisan by ID"""
+  artisanById(id: ID!): Artisan!
+
+  """List all registered artisans"""
+  artisans: [Artisan!]!
+
+  """Check API health status"""
+  health: HealthStatus!
+
+  """Get the currently authenticated marketplace user"""
+  me: User!
+
+  """Get a single handcrafted item by slug"""
+  product(slug: String!): Product!
+
+  """List handcrafted products with optional filters"""
+  products(filter: ProductFilterInput): [Product!]!
+}
+
+input RegisterInput {
+  email: String!
+  name: String!
+  password: String!
+}
+
+type User {
+  artisanId: ID
+  createdAt: DateTime!
+  email: String!
+  id: ID!
+  isDemo: Boolean!
+  name: String!
+  role: UserRole!
+  updatedAt: DateTime!
+}
+
+"""Marketplace account roles"""
+enum UserRole {
+  ARTISAN
+  BUYER
+}
