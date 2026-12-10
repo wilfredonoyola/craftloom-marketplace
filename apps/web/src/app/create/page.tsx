@@ -4,7 +4,7 @@ import { useMutation, useQuery } from '@apollo/client';
 import { CRAFT_CATEGORIES, CraftCategory } from '@craftloom/shared';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { FormEvent, useState } from 'react';
+import { ChangeEvent, FormEvent, useState } from 'react';
 import { useAuth } from '@/components/AuthProvider';
 import { CREATE_PRODUCT, GET_ARTISANS, GET_PRODUCTS } from '@/lib/graphql/queries';
 import { ArtisanSummary, ProductItem } from '@/lib/types';
@@ -22,6 +22,8 @@ export default function CreateCraftPage() {
   const [category, setCategory] = useState<CraftCategory>(CraftCategory.CERAMICS);
   const [materials, setMaterials] = useState('Stoneware Clay, Ash Glaze');
   const [imageUrl, setImageUrl] = useState(DEFAULT_CRAFT_IMAGE);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [uploadedFilename, setUploadedFilename] = useState<string | null>(null);
   const [stock, setStock] = useState('4');
   const [featured, setFeatured] = useState(true);
   const [selectedArtisanId, setSelectedArtisanId] = useState('');
@@ -42,6 +44,40 @@ export default function CreateCraftPage() {
       await loginDemo();
     } catch (err) {
       setError((err as Error).message);
+    }
+  }
+
+  async function handlePhotoUpload(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setError(null);
+    setUploadingPhoto(true);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+
+      const result = (await response.json()) as {
+        url?: string;
+        filename?: string;
+        error?: string;
+      };
+
+      if (!response.ok || !result.url) {
+        throw new Error(result.error ?? 'Failed to upload photo');
+      }
+
+      setImageUrl(result.url);
+      setUploadedFilename(result.filename ?? file.name);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setUploadingPhoto(false);
     }
   }
 
@@ -95,7 +131,7 @@ export default function CreateCraftPage() {
           List a Handcrafted Piece
         </h1>
         <p className="mt-1 text-sm text-stone-500">
-          Publish a new small-batch creation directly to the CraftLoom marketplace.
+          Upload a studio photo and publish a small-batch creation directly inside CraftLoom.
         </p>
       </div>
 
@@ -261,17 +297,51 @@ export default function CreateCraftPage() {
             />
           </div>
 
-          <div>
-            <label htmlFor="craft-image" className="block text-xs font-medium text-stone-700">
-              Image URL
-            </label>
-            <input
-              id="craft-image"
-              type="url"
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm outline-none focus:border-[#B85D3B]"
-            />
+          <div className="rounded-2xl border border-dashed border-stone-300 bg-stone-50/70 p-4">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+              <img
+                src={imageUrl || DEFAULT_CRAFT_IMAGE}
+                alt="Craft preview"
+                className="h-20 w-24 rounded-xl border border-stone-200 object-cover"
+              />
+              <div className="flex-1 space-y-2">
+                <label
+                  htmlFor="craft-photo"
+                  className="block text-xs font-medium text-stone-700"
+                >
+                  Upload Photo (saved locally via Next.js `/api/upload`)
+                </label>
+                <input
+                  id="craft-photo"
+                  data-testid="craft-photo-input"
+                  type="file"
+                  accept="image/*,.heic,.heif"
+                  onChange={handlePhotoUpload}
+                  className="block w-full text-xs text-stone-600 file:mr-3 file:rounded-full file:border-0 file:bg-[#B85D3B] file:px-4 file:py-1.5 file:text-xs file:font-medium file:text-white hover:file:bg-[#9D4C2E]"
+                />
+                {uploadingPhoto && (
+                  <p className="text-xs text-[#B85D3B]">Uploading photo...</p>
+                )}
+                {uploadedFilename && !uploadingPhoto && (
+                  <p data-testid="uploaded-photo-status" className="text-xs text-emerald-700">
+                    Uploaded locally: {uploadedFilename}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div className="mt-3">
+              <label htmlFor="craft-image" className="block text-[11px] text-stone-500">
+                Or provide an image URL / path
+              </label>
+              <input
+                id="craft-image"
+                type="text"
+                value={imageUrl}
+                onChange={(e) => setImageUrl(e.target.value)}
+                className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-700 outline-none focus:border-[#B85D3B]"
+              />
+            </div>
           </div>
 
           <label className="flex items-center gap-2 text-xs text-stone-700">
@@ -293,7 +363,7 @@ export default function CreateCraftPage() {
           <button
             type="submit"
             data-testid="submit-craft-btn"
-            disabled={creating}
+            disabled={creating || uploadingPhoto}
             className="w-full rounded-full bg-stone-900 px-6 py-3 text-sm font-medium text-white transition hover:bg-[#B85D3B] disabled:opacity-60"
           >
             {creating ? 'Publishing Listing...' : 'Publish Handcrafted Listing'}

@@ -1,38 +1,25 @@
 # CraftLoom
 
-**CraftLoom** is a full-stack monorepo for an English-language handcrafted goods marketplace, connecting independent artisans with buyers looking for authentic, small-batch creations.
+**CraftLoom** is a self-contained Next.js monorepo for an English-language handcrafted goods marketplace, connecting independent artisans with buyers looking for authentic, small-batch creations.
+
+Out of the box, `npm run dev` runs **100% inside Next.js** (no Docker or external backend server required) via Next.js Route Handlers for GraphQL (`/api/graphql`) and local photo uploads (`/api/upload`). An optional NestJS + MongoDB GraphQL workspace (`apps/api`) is also included in the monorepo.
 
 ## Tech Stack
 
-- **Monorepo**: npm workspaces (`apps/api`, `apps/web`, `packages/shared`)
-- **Backend (`apps/api`)**: NestJS, MongoDB (Mongoose), GraphQL (Apollo Server, code-first), JWT Authentication
-- **Frontend (`apps/web`)**: Next.js (App Router, TypeScript), Tailwind CSS, Apollo Client
-- **Testing**: Jest (API unit tests) & Playwright (End-to-End browser tests)
-- **Database**: MongoDB (Docker Compose or local MongoDB service)
+- **Monorepo**: npm workspaces (`apps/web`, `apps/api`, `packages/shared`)
+- **Web & Built-in API (`apps/web`)**: Next.js (App Router, TypeScript), Tailwind CSS, Apollo Client, Route Handlers (`/api/graphql`, `/api/upload`)
+- **Optional External API (`apps/api`)**: NestJS, MongoDB (Mongoose), GraphQL (Apollo Server), JWT Authentication
+- **Testing**: Jest (unit tests for Next.js routes/stores & NestJS services) + Playwright (End-to-End browser tests)
 
 ## Features
 
-- **Curated Marketplace**: Browse featured crafts, filter by discipline (`Ceramics`, `Textiles`, `Woodwork`, etc.), search by keyword/material, and view artisan workshops.
-- **One-Click Demo Mode & Auth**: Instant demo artisan sign-in (`Elena Vance · Hearthstone Ceramics`) alongside standard email/password registration and login backed by JWT.
-- **Craft Listing Creation Form (`/create`)**: Simple authenticated form to publish new handcrafted products straight to MongoDB via GraphQL.
-- **Auto-Seeding**: Seeds 3 artisan studios, 6 handcrafted products, and a demo artisan account on startup when empty.
+- **Zero-Docker Quick Start**: Run everything with a single `npm run dev` on `http://localhost:3000`.
+- **Self-Contained Photo Upload (`/api/upload`)**: Upload product photos directly from `/create`; files are validated and stored in a temporary local directory + memory and served via `/api/upload/[filename]`.
+- **Built-in GraphQL Route Handler (`/api/graphql`)**: Seeds 3 artisan studios, 6 handcrafted products, and a demo artisan account in memory.
+- **One-Click Demo Mode & Auth**: Instant demo artisan sign-in (`Elena Vance · Hearthstone Ceramics`) alongside standard email/password registration and login.
+- **Craft Listing Creation Form (`/create`)**: Upload a studio photo and publish new handcrafted pieces live.
 
-## Project Structure
-
-```text
-.
-├── apps/
-│   ├── api/                 # NestJS + Mongoose + GraphQL API
-│   └── web/                 # Next.js + Tailwind + Apollo Client storefront
-├── packages/
-│   └── shared/              # Shared domain enums, categories, and metadata
-├── e2e/                     # Playwright end-to-end test suite
-├── docker-compose.yml       # Local MongoDB service
-├── playwright.config.ts     # Playwright configuration
-└── package.json             # Workspace scripts
-```
-
-## Getting Started
+## Getting Started (Next.js Standalone — Recommended)
 
 ### 1. Install dependencies
 
@@ -40,24 +27,7 @@
 npm install
 ```
 
-### 2. Configure environment variables
-
-```bash
-cp apps/api/.env.example apps/api/.env
-cp apps/web/.env.example apps/web/.env.local
-```
-
-### 3. Start MongoDB
-
-Using Docker Compose:
-
-```bash
-npm run db:up
-```
-
-Or using a local MongoDB instance listening on `mongodb://localhost:27017/craftloom`.
-
-### 4. Build the shared package and start both apps
+### 2. Build the shared package and start Next.js
 
 ```bash
 npm run build --workspace=@craftloom/shared
@@ -65,9 +35,11 @@ npm run dev
 ```
 
 - **Storefront**: http://localhost:3000
-- **Create Listing**: http://localhost:3000/create
+- **Create Listing & Photo Upload**: http://localhost:3000/create
 - **Login / Demo Mode**: http://localhost:3000/login
-- **GraphQL / GraphiQL**: http://localhost:4000/graphql
+- **Built-in GraphQL Endpoint**: http://localhost:3000/api/graphql
+
+*(Optional)* To run the separate NestJS + MongoDB backend alongside Next.js, set `NEXT_PUBLIC_GRAPHQL_URL=http://localhost:4000/graphql` in `apps/web/.env.local`, start MongoDB with `npm run db:up`, and run `npm run dev:fullstack`.
 
 ## Testing
 
@@ -79,15 +51,8 @@ npm test
 
 ### End-to-End Tests (Playwright)
 
-Install Playwright browsers once:
-
 ```bash
 npx playwright install chromium
-```
-
-Run the full E2E suite:
-
-```bash
 npm run test:e2e
 ```
 
@@ -95,12 +60,11 @@ npm run test:e2e
 
 | Command | Description |
 | --- | --- |
-| `npm run dev` | Run both NestJS API and Next.js Web concurrently |
+| `npm run dev` | Start self-contained Next.js app (including `/api/graphql` & `/api/upload`) |
+| `npm run dev:fullstack` | Start both NestJS API and Next.js Web concurrently |
 | `npm run build` | Build `shared`, `api`, and `web` |
-| `npm test` | Run Jest unit tests for `@craftloom/api` |
+| `npm test` | Run Jest unit tests for `@craftloom/web` and `@craftloom/api` |
 | `npm run test:e2e` | Run Playwright E2E tests |
-| `npm run db:up` | Start MongoDB via Docker Compose |
-| `npm run db:down` | Stop MongoDB container |
 
 ## License
 

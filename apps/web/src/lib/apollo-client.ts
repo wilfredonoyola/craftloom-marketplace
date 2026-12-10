@@ -4,7 +4,7 @@ import { setContext } from '@apollo/client/link/context';
 export const AUTH_TOKEN_STORAGE_KEY = 'craftloom_token';
 
 const graphqlUri =
-  process.env.NEXT_PUBLIC_GRAPHQL_URL ?? 'http://localhost:4000/graphql';
+  process.env.NEXT_PUBLIC_GRAPHQL_URL ?? '/api/graphql';
 
 export function createApolloClient() {
   const httpLink = new HttpLink({

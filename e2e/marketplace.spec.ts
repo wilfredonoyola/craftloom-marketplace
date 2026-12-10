@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test';
 
+const SAMPLE_PNG_BASE64 =
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
 test.describe('CraftLoom Marketplace E2E', () => {
   test('renders homepage hero, categories, and seeded featured pieces', async ({ page }) => {
     await page.goto('/');
@@ -34,7 +37,7 @@ test.describe('CraftLoom Marketplace E2E', () => {
     await expect(page.getByText('Alder & Grain Studio')).toBeVisible();
   });
 
-  test('allows one-click demo mode login and creating a new handcrafted listing', async ({
+  test('allows demo login, local photo upload via Next.js route, and listing creation', async ({
     page,
   }) => {
     const uniqueSuffix = Date.now().toString().slice(-5);
@@ -55,12 +58,23 @@ test.describe('CraftLoom Marketplace E2E', () => {
     await page.locator('#craft-materials').fill('Stoneware Clay, Ash Glaze');
     await page.locator('#craft-stock').fill('3');
 
+    await page.getByTestId('craft-photo-input').setInputFiles({
+      name: 'artisan-bowl.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(SAMPLE_PNG_BASE64, 'base64'),
+    });
+
+    await expect(page.getByTestId('uploaded-photo-status')).toContainText('Uploaded locally:');
+
     await page.getByTestId('submit-craft-btn').click();
 
     await page.waitForURL(/\/products\/e2e-stoneware-tea-bowl-/);
     await expect(page.getByRole('heading', { name: title })).toBeVisible();
     await expect(page.getByText('$48.00')).toBeVisible();
     await expect(page.getByText('Hearthstone Ceramics')).toBeVisible();
+
+    const productImg = page.locator(`img[alt="${title}"]`);
+    await expect(productImg).toHaveAttribute('src', /^\/api\/upload\/.+\.png$/);
 
     await page.getByTestId('nav-logout').click();
     await expect(page.getByTestId('nav-demo-login')).toBeVisible();

@@ -8,14 +8,15 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "concurrently -n api,web -c blue,magenta \"npm run dev:api\" \"npm run dev:web\"",
+    "dev": "npm run dev --workspace=@craftloom/web",
+    "dev:fullstack": "concurrently -n api,web -c blue,magenta \"npm run dev:api\" \"npm run dev:web\"",
     "dev:api": "npm run start:dev --workspace=@craftloom/api",
     "dev:web": "npm run dev --workspace=@craftloom/web",
     "build": "npm run build --workspace=@craftloom/shared && npm run build --workspace=@craftloom/api && npm run build --workspace=@craftloom/web",
     "build:api": "npm run build --workspace=@craftloom/api",
     "build:web": "npm run build --workspace=@craftloom/web",
     "lint": "npm run lint --workspaces --if-present",
-    "test": "npm test --workspace=@craftloom/api",
+    "test": "npm test --workspace=@craftloom/web && npm test --workspace=@craftloom/api",
     "test:e2e": "playwright test",
     "db:up": "docker compose up -d mongodb",
     "db:down": "docker compose down"

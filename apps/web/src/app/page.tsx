@@ -122,8 +122,7 @@ export default function HomePage() {
 
         {error && (
           <div className="mt-8 rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
-            Unable to load featured pieces from the GraphQL API right now. Make sure the
-            NestJS API and MongoDB are running (`npm run db:up && npm run dev`).
+            Unable to load featured pieces right now ({error.message}).
           </div>
         )}
 
